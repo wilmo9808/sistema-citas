@@ -2,6 +2,7 @@ import React from 'react'
 import { Trash2 } from 'lucide-react'
 import { Database } from '@/types/database'
 import styles from './AppointmentCard.module.css'
+import { formatDate, formatTime } from '@/utils/dates'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {
     services?: {
@@ -62,7 +63,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({
                 <div className={styles.detail}>
                     <span className={styles.label}> Fecha:</span>
                     <span className={styles.value}>
-                        {new Date(appointment.date).toLocaleDateString('es-ES', {
+                        {formatDate(appointment.date, {
                             weekday: 'long',
                             year: 'numeric',
                             month: 'long',
@@ -73,7 +74,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({
 
                 <div className={styles.detail}>
                     <span className={styles.label}> Hora:</span>
-                    <span className={styles.value}>{appointment.time}</span>
+                    <span className={styles.value}>{formatTime(appointment.time)}</span>
                 </div>
 
                 <div className={styles.detail}>

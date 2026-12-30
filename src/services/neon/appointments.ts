@@ -1,5 +1,6 @@
 import { client } from './client'
 import { Database } from '@/types/database'
+import { localToday } from '@/utils/dates'
 
 type Appointment = Database['public']['Tables']['appointments']['Row']
 type AppointmentInsert = Database['public']['Tables']['appointments']['Insert']
@@ -142,7 +143,7 @@ export const appointmentsService = {
         const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const today = new Date().toISOString().split('T')[0]
+        const today = localToday()
 
         const { data, error } = await client
             .from('appointments')

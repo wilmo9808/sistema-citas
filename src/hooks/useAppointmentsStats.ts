@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
 import { useAppointments } from '@/context/AppointmentContext/AppointmentContext'
+import { localToday, parseLocalDate } from '@/utils/dates'
 
 export const useAppointmentsStats = () => {
     const { state } = useAppointments()
 
     const stats = useMemo(() => {
-        const today = new Date().toISOString().split('T')[0]
+        const today = localToday()
         const appointments = state.appointments
 
         return {
@@ -30,10 +31,10 @@ export const useAppointmentsStats = () => {
 
             // Próximos 7 días
             nextWeek: appointments.filter(a => {
-                const aptDate = new Date(a.date)
+                const aptDate = parseLocalDate(a.date)
                 const weekFromNow = new Date()
                 weekFromNow.setDate(weekFromNow.getDate() + 7)
-                return aptDate >= new Date() && aptDate <= weekFromNow && a.status !== 'cancelled'
+                return aptDate >= parseLocalDate(localToday()) && aptDate <= weekFromNow && a.status !== 'cancelled'
             }).length
         }
     }, [state.appointments])

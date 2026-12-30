@@ -2,6 +2,7 @@ import React, { createContext, useContext, useReducer, useEffect } from 'react'
 import { Database } from '@/types/database'
 import { appointmentsService } from '@/services/neon/appointments'
 import { useAuth } from '@/context/AuthContext'
+import { localToday } from '@/utils/dates'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {
     services?: {
@@ -68,7 +69,7 @@ const initialState: AppointmentState = {
 }
 
 const calculateStats = (appointments: Appointment[]): AppointmentState['stats'] => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = localToday()
 
     return {
         total: appointments.length,

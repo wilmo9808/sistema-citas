@@ -6,6 +6,7 @@ import { authService } from '@/services/neon/auth'
 import { profilesService } from '@/services/neon/profiles'
 import { Database } from '@/types/database'
 import styles from './Dashboard.module.css'
+import { formatDate, formatTime, localToday } from '@/utils/dates'
 
 type Appointment = Database['public']['Tables']['appointments']['Row']
 type Profile = Database['public']['Tables']['profiles']['Row']
@@ -41,7 +42,7 @@ const Dashboard: React.FC = () => {
             const appointments = await appointmentsService.getAll()
 
             // Calcular estadísticas
-            const today = new Date().toISOString().split('T')[0]
+            const today = localToday()
 
             setStats({
                 total: appointments.length,
@@ -147,7 +148,7 @@ const Dashboard: React.FC = () => {
                                         {appointment.service_name}
                                     </span>
                                     <span className={styles.dateTime}>
-                                        {new Date(appointment.date).toLocaleDateString()} - {appointment.time}
+                                        {formatDate(appointment.date)} - {formatTime(appointment.time)}
                                     </span>
                                 </div>
                                 <span className={`${styles.status} ${styles[appointment.status]}`}>

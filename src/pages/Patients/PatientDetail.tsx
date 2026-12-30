@@ -11,6 +11,7 @@ import PatientForm from '@/components/patients/PatientForm'
 import DocumentPreview from '@/components/documents/DocumentPreview'
 import { Document } from '@/types/documents'
 import styles from './PatientDetail.module.css'
+import { formatDate, formatTime } from '@/utils/dates'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {
     patients?: { name: string }
@@ -216,7 +217,7 @@ const PatientDetail: React.FC = () => {
                             {appointments.map(apt => (
                                 <div key={apt.id} className={styles.appointmentCard}>
                                     <div className={styles.appointmentDate}>
-                                        {new Date(apt.date).toLocaleDateString()} - {apt.time}
+                                        {formatDate(apt.date)} - {formatTime(apt.time)}
                                     </div>
                                     <div className={styles.appointmentService}>
                                         {apt.service_name}
