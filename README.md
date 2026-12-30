@@ -1,8 +1,8 @@
-#Gestión de Citas Médicas
+# Gestión de Citas Médicas
 
 [![React](https://img.shields.io/badge/React-18-blue)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-2-green)](https://supabase.com/)
+[![Neon](https://img.shields.io/badge/Neon-Postgres-green)](https://neon.com/)
 [![Vite](https://img.shields.io/badge/Vite-5-yellow)](https://vitejs.dev/)
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 
@@ -12,15 +12,17 @@
 
 ## Tabla de Contenidos
 
-- [Características Principales]
-- [Tecnologías Utilizadas]
-- [Requisitos Previos]
-- [Instalación]
-- [Configuración de Supabase]
-- [Variables de Entorno]
-- [Uso]
-- [Estructura del Proyecto]
-- [Contacto]
+- Características Principales
+- Tecnologías Utilizadas
+- Requisitos Previos
+- Instalación
+- Configuración de Neon
+- Variables de Entorno
+- Modo demo
+- Despliegue en Render
+- Uso
+- Estructura del Proyecto
+- Contacto
 
 ---
 
@@ -29,7 +31,7 @@
 ### Autenticación Segura
 - Registro e inicio de sesión con email/contraseña
 - Protección de rutas (solo usuarios autenticados)
-- Persistencia de sesión con localStorage
+- Sesión persistente gestionada por Neon Auth
 
 ### Gestión de Citas
 - Creación, edición y eliminación de citas
@@ -50,9 +52,10 @@
 
 ### Gestión Documental
 - Subida de documentos asociados a pacientes
-- Soporte para PDF, imágenes, documentos Word
+- Soporte para PDF, imágenes y documentos Word (máximo 2 MB por archivo)
+- Privados: cada usuario solo accede a los suyos
 - Categorización (recetas, radiografías, informes, otros)
-- Vista previa de imágenes y PDFs
+- Vista previa de imágenes y PDFs, y descarga
 - Eliminación de documentos
 
 ### Dashboard Informativo
@@ -75,7 +78,10 @@
 | **React 18** | Biblioteca principal |
 | **TypeScript** | Tipado estático |
 | **Vite** | Build tool |
-| **Supabase** | Backend (Auth, Database, Storage) |
+| **Neon** | PostgreSQL con seguridad por filas (RLS) |
+| **Neon Data API** | Acceso a los datos desde el navegador (PostgREST) |
+| **Neon Auth** | Registro e inicio de sesión (Better Auth gestionado) |
+| **@neon/neon-js** | SDK oficial |
 | **React Router v6** | Navegación |
 | **React Hook Form** | Manejo de formularios |
 | **Yup** | Validaciones |
@@ -87,9 +93,9 @@
 
 ## Requisitos Previos
 
-- [Node.js](https://nodejs.org/) (versión 18 o superior)
+- [Node.js](https://nodejs.org/) (versión 22 recomendada; mínimo 20.19)
 - [npm](https://www.npmjs.com/) o [yarn](https://yarnpkg.com/)
-- Cuenta en [Supabase](https://supabase.com/) (gratis)
+- Cuenta en [Neon](https://neon.com/) (plan gratuito)
 
 ---
 
@@ -105,135 +111,66 @@ npm install
 
 # 3. Configurar variables de entorno
 cp .env.example .env
-# Editar .env con tus credenciales de Supabase
+# Editar .env con la URL de tu base de Neon
 
 # 4. Ejecutar en desarrollo
 npm run dev
 
 # 5. Abrir en navegador
 # http://localhost:5173
+```
 
-Configuración de Supabase
-1. Crear proyecto en Supabase
-Ve a supabase.com
+---
 
-Crea un nuevo proyecto
+## Configuración de Neon
 
-Guarda la URL y la anon key
+No hay servidor propio: el navegador habla con la **Data API** de Neon (datos) y con **Neon Auth** (usuarios). La seguridad la imponen las políticas RLS de PostgreSQL.
 
-2. Ejecutar SQL para crear tablas
-sql
--- Tabla de perfiles
-CREATE TABLE profiles (
-    id UUID REFERENCES auth.users PRIMARY KEY,
-    name TEXT,
-    email TEXT,
-    role TEXT DEFAULT 'user',
-    created_at TIMESTAMP DEFAULT NOW()
-);
+1. Crea un proyecto en [Neon](https://console.neon.tech/).
+2. Activa **Neon Auth** (correo y contraseña, sin verificación de correo) y la **Data API**.
+3. Ejecuta [`db/schema.sql`](db/schema.sql) en el SQL Editor: tablas, índices, políticas y permisos.
+4. Agrega tus servicios médicos en la tabla `services` (desde la app son de solo lectura).
+5. En Neon Auth, agrega el dominio de tu despliegue a los dominios de confianza.
 
--- Tabla de pacientes
-CREATE TABLE patients (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    name TEXT NOT NULL,
-    email TEXT,
-    phone TEXT,
-    sexo TEXT CHECK (sexo IN ('M', 'F', 'Otro')),
-    edad INTEGER,
-    documento TEXT,
-    peso DECIMAL(5,2),
-    estatura DECIMAL(5,2),
-    user_id UUID REFERENCES auth.users NOT NULL,
-    created_at TIMESTAMP DEFAULT NOW()
-);
+Los documentos se guardan en la columna `documents.data_base64` (máximo 2 MB por archivo).
 
--- Tabla de servicios
-CREATE TABLE services (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    name TEXT NOT NULL,
-    duration INTEGER NOT NULL,
-    price DECIMAL(10,2) NOT NULL,
-    description TEXT,
-    created_at TIMESTAMP DEFAULT NOW()
-);
+## Variables de Entorno
 
--- Tabla de citas
-CREATE TABLE appointments (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    client_name TEXT NOT NULL,
-    client_email TEXT NOT NULL,
-    date DATE NOT NULL,
-    time TIME NOT NULL,
-    service_id UUID REFERENCES services(id),
-    service_name TEXT NOT NULL,
-    status TEXT DEFAULT 'pending',
-    notes TEXT,
-    user_id UUID REFERENCES auth.users NOT NULL,
-    patient_id UUID REFERENCES patients(id),
-    created_at TIMESTAMP DEFAULT NOW()
-);
+Copia `.env.example` a `.env`:
 
--- Tabla de documentos
-CREATE TABLE documents (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    name TEXT NOT NULL,
-    type TEXT NOT NULL,
-    size INTEGER NOT NULL,
-    url TEXT NOT NULL,
-    category TEXT DEFAULT 'otros',
-    patient_id UUID REFERENCES patients(id),
-    user_id UUID REFERENCES auth.users NOT NULL,
-    appointment_id UUID REFERENCES appointments(id),
-    created_at TIMESTAMP DEFAULT NOW()
-);
+| Variable | Descripción |
+|----------|-------------|
+| `VITE_NEON_URL` | `https://<host-del-endpoint>/<base-de-datos>`, sin credenciales. El SDK deriva de ella las URL de Neon Auth y de la Data API. |
+| `VITE_DEMO_MODE` | `true` muestra el botón "Probar demo" en el login. |
 
-3. Crear bucket de Storage
-En Supabase Dashboard → Storage → Create a new bucket
+Las variables `VITE_*` quedan incluidas en el build: no pongas secretos en ellas.
 
-Nombre: documents
-Marcar como público
-Crear bucket
+## Modo demo
 
-## Variables de Entorno **
-Crea un archivo .env en la raíz:
+Con `VITE_DEMO_MODE=true`, el login ofrece entrar con un clic a la cuenta `demo.citas@example.com` / `Demo2026*`. La cuenta debe existir en Neon Auth. Sus datos son compartidos entre todos los visitantes, así que no subas información real.
 
-VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-VITE_SUPABASE_ANON_KEY=tu-anon-key-aqui
+## Despliegue en Render
 
-## Uso **
-Registro e inicio de sesión
-Ve a /register y crea una cuenta
+El archivo [`render.yaml`](render.yaml) define un sitio estático en el plan gratuito.
 
-Inicia sesión en /login
+1. En Render: **New > Blueprint** y selecciona este repositorio.
+2. Completa `VITE_NEON_URL` cuando la pida (`VITE_DEMO_MODE` viene en `true`).
+3. Agrega la URL de Render a los dominios de confianza de Neon Auth.
 
-Gestión de pacientes
-Ve a /patients
+Si cambias una variable, vuelve a desplegar.
 
-Crea un nuevo paciente con todos sus datos
+## Uso
 
-Edita o elimina pacientes según necesites
+1. **Cuenta:** regístrate en `/register` (contraseña de mínimo 8 caracteres) o inicia sesión en `/login`.
+2. **Pacientes (`/patients`):** crea, edita y elimina pacientes.
+3. **Citas (`/appointments`):** elige un paciente o crea uno nuevo y completa los datos de la cita.
+4. **Documentos (`/documents`):** elige un paciente y sube PDF, imágenes o Word de máximo 2 MB.
 
-Gestión de citas
-Ve a /appointments
+## Estructura del Proyecto
 
-Selecciona un paciente existente o crea uno nuevo
-
-Completa los datos de la cita
-
-La cita quedará vinculada al paciente
-
-Subida de documentos
-Ve a /documents
-
-Selecciona un paciente
-
-Sube documentos (PDF, imágenes, Word)
-
-Los documentos quedarán asociados al paciente
-
-## Estructura del Proyecto **
-
+```
 sistema-citas/
+├── db/schema.sql              # Esquema de la base de datos
 ├── src/
 │   ├── components/
 │   │   ├── appointments/      # Componentes de citas
@@ -243,39 +180,30 @@ sistema-citas/
 │   │   └── patients/          # Gestión de pacientes
 │   ├── context/               # Contextos globales
 │   ├── pages/                 # Páginas de la aplicación
-│   ├── services/              # Servicios de Supabase
+│   ├── services/neon/         # Cliente y servicios de Neon
 │   ├── types/                 # Tipos TypeScript
 │   ├── styles/                # Estilos globales
 │   └── tests/                 # Pruebas
-├── public/                    # Archivos estáticos
+├── render.yaml                # Despliegue en Render
 └── package.json
+```
 
-Ejecutar Pruebas
+## Scripts Disponibles
 
-# Ejecutar pruebas
-npm run test
+| Comando | Descripción |
+|---------|-------------|
+| `npm run dev` | Inicia el servidor de desarrollo |
+| `npm run build` | Comprueba tipos y construye para producción |
+| `npm run preview` | Vista previa de producción |
+| `npm run test` | Ejecuta las pruebas |
+| `npm run test:coverage` | Cobertura de pruebas |
 
-# Ver cobertura
-npm run test:coverage
+## Contacto
+**Autor:** Wilson Javier Molina Lozano
 
-# Modo watch
-npm run test:watch
-
-## Scripts Disponibles **
-
-Comando	Descripción
-npm run dev	Inicia servidor de desarrollo
-npm run build	Construye para producción
-npm run preview	Vista previa de producción
-npm run test	Ejecuta pruebas
-npm run test:coverage	Cobertura de pruebas
-
-## Contacto **
-Autor: Wilson Javier Molina Lozano
-
-GitHub	@wilmo9808
-LinkedIn	Wilson Molina Lozano
-Email	molina9808@gmail.com
+- GitHub: [wilmo9808](https://github.com/wilmo9808)
+- LinkedIn: [Wilson Molina Lozano](https://www.linkedin.com/in/wilson-molina-lozano-12508811b/)
+- Email: molina9808@gmail.com
 
 
 
