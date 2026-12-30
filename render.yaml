@@ -1,0 +1,35 @@
+# Blueprint de Render (plan gratuito): sitio estático. La base de datos, el
+# login y los documentos viven en Neon (Data API + Neon Auth), sin servidor propio.
+services:
+  - type: web
+    name: sistema-citas
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    # React Router: cualquier ruta devuelve index.html
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Quedan dentro del build: si cambian, hay que volver a desplegar
+      - key: VITE_NEON_URL # https://<host-del-endpoint>/<base-de-datos>, sin credenciales
+        sync: false
+      # Muestra el botón "Probar demo" en el login. Pon "false" para uso real
+      - key: VITE_DEMO_MODE
+        value: "true"
