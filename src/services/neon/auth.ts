@@ -26,7 +26,6 @@ export const authService = {
                 id: data.user.id,
                 name,
                 email,
-                role: 'user',
             })
         } catch (profileError) {
             console.error('Error creando perfil:', profileError)

@@ -49,7 +49,21 @@ CREATE POLICY services_read ON public.services FOR SELECT TO authenticated
 -- Permisos: services es de solo lectura y "anonymous" no tiene acceso
 GRANT USAGE ON SCHEMA public TO authenticated;
 REVOKE ALL ON public.profiles, public.patients, public.services, public.appointments, public.documents FROM anonymous, authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles, public.patients, public.appointments, public.documents TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.patients, public.appointments, public.documents TO authenticated;
+-- profiles: el usuario no puede asignarse un rol; solo escribe su nombre y correo
+GRANT SELECT, DELETE ON public.profiles TO authenticated;
+GRANT INSERT (id, name, email), UPDATE (name, email) ON public.profiles TO authenticated;
 GRANT SELECT ON public.services TO authenticated;
 
 -- Los 8 servicios precargados no forman parte de este archivo: inserta los tuyos en public.services.
+
+-- Servicios precargados (solo lectura para los usuarios)
+INSERT INTO public.services (name, duration, price, description) VALUES
+    ('Consulta general', 30, 60000, 'Valoración médica general'),
+    ('Control', 20, 40000, 'Cita de seguimiento'),
+    ('Pediatría', 30, 80000, 'Consulta para niños y adolescentes'),
+    ('Odontología', 45, 90000, 'Valoración y limpieza dental'),
+    ('Nutrición', 40, 70000, 'Plan de alimentación personalizado'),
+    ('Psicología', 50, 100000, 'Sesión de orientación psicológica'),
+    ('Toma de laboratorios', 15, 35000, 'Exámenes de sangre y orina'),
+    ('Radiografía', 20, 75000, 'Estudio de imagen simple');
