@@ -20,6 +20,11 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: './src/tests/setup.ts',
         css: true,
+        // Valores ficticios: las pruebas no dependen de .env ni salen a la red real
+        env: {
+            VITE_NEON_URL: 'https://ep-pruebas.neon.invalid/neondb',
+            VITE_DEMO_MODE: 'false',
+        },
         alias: {
             '@': path.resolve(__dirname, './src'),
         },

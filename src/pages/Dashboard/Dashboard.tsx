@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { appointmentsService } from '@/services/supabase/appointments'
-import { authService } from '@/services/supabase/auth'
-import { profilesService } from '@/services/supabase/profiles'
-import { Database } from '@/types/supabase'
+import { appointmentsService } from '@/services/neon/appointments'
+import { authService } from '@/services/neon/auth'
+import { profilesService } from '@/services/neon/profiles'
+import { Database } from '@/types/database'
 import styles from './Dashboard.module.css'
 
 type Appointment = Database['public']['Tables']['appointments']['Row']
@@ -32,9 +32,10 @@ const Dashboard: React.FC = () => {
         try {
             setLoading(true)
 
-            // Cargar perfil
-            const userProfile = await profilesService.getCurrentProfile()
-            setProfile(userProfile)
+            // Cargar perfil (si falla, el resumen de citas se muestra igual)
+            profilesService.getCurrentProfile()
+                .then(setProfile)
+                .catch(error => console.error('Error cargando perfil:', error))
 
             // Cargar todas las citas
             const appointments = await appointmentsService.getAll()

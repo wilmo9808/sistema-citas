@@ -154,6 +154,7 @@ export interface Database {
                     patient_id: string           // Paciente asociado
                     user_id: string              // Usuario propietario
                     appointment_id: string | null // Cita asociada
+                    data_base64: string          // Contenido del archivo (no pedirlo en listados)
                     created_at: string
                 }
                 Insert: {
@@ -161,8 +162,9 @@ export interface Database {
                     name: string
                     type: string
                     size: number
-                    url: string
+                    url?: string
                     category: string
+                    data_base64: string
                     patient_id: string
                     user_id: string
                     appointment_id?: string | null
@@ -175,6 +177,7 @@ export interface Database {
                     size?: number
                     url?: string
                     category?: string
+                    data_base64?: string
                     patient_id?: string
                     user_id?: string
                     appointment_id?: string | null
@@ -183,4 +186,11 @@ export interface Database {
             }
         }
     }
+}
+
+// Usuario tal como lo entrega el adaptador de Neon Auth
+export interface AuthUser {
+    id: string
+    email?: string
+    user_metadata?: { displayName?: string; [key: string]: unknown }
 }

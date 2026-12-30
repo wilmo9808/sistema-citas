@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Trash2, FileText, Image, Paperclip, Eye } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { patientsService } from '@/services/supabase/patients'
-import { appointmentsService } from '@/services/supabase/appointments'
-import { storageService } from '@/services/supabase/storage'
+import { patientsService } from '@/services/neon/patients'
+import { appointmentsService } from '@/services/neon/appointments'
+import { storageService } from '@/services/neon/storage'
 import { Patient } from '@/types/patients'
-import { Database } from '@/types/supabase'
+import { Database } from '@/types/database'
 import PatientForm from '@/components/patients/PatientForm'
+import DocumentPreview from '@/components/documents/DocumentPreview'
+import { Document } from '@/types/documents'
 import styles from './PatientDetail.module.css'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {
@@ -20,7 +22,8 @@ const PatientDetail: React.FC = () => {
     const { user } = useAuth()
     const [patient, setPatient] = useState<Patient | null>(null)
     const [appointments, setAppointments] = useState<Appointment[]>([])
-    const [documents, setDocuments] = useState<any[]>([])
+    const [documents, setDocuments] = useState<Document[]>([])
+    const [selectedDoc, setSelectedDoc] = useState<Document | null>(null)
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState<'info' | 'citas' | 'documentos'>('info')
     const [showEditForm, setShowEditForm] = useState(false)
@@ -255,9 +258,9 @@ const PatientDetail: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className={styles.documentActions}>
-                                        <a href={doc.url} target="_blank" rel="noopener noreferrer">
+                                        <button type="button" onClick={() => setSelectedDoc(doc)} aria-label={`Ver ${doc.name}`}>
                                             <Eye size={18} />
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             ))}
@@ -265,6 +268,11 @@ const PatientDetail: React.FC = () => {
                     )}
                 </div>
             )}
+
+            <DocumentPreview
+                document={selectedDoc}
+                onClose={() => setSelectedDoc(null)}
+            />
         </div>
     )
 }

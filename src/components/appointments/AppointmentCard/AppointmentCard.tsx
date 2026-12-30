@@ -1,6 +1,6 @@
 import React from 'react'
 import { Trash2 } from 'lucide-react'
-import { Database } from '@/types/supabase'
+import { Database } from '@/types/database'
 import styles from './AppointmentCard.module.css'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {

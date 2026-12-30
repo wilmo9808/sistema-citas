@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react'
 import AppointmentCard from '../AppointmentCard/AppointmentCard'
 import AppointmentForm from '../AppointmentForm/AppointmentForm'
 import AppointmentModal from '../AppointmentModal/AppointmentModal'
-import { appointmentsService } from '@/services/supabase/appointments'
-import { Database } from '@/types/supabase'
+import { appointmentsService } from '@/services/neon/appointments'
+import { Database } from '@/types/database'
 import styles from './AppointmentList.module.css'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {

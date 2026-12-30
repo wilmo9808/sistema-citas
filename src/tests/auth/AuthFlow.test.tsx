@@ -4,10 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from '@/context/AuthContext'
 import Login from '@/pages/Login/Login'
 import Register from '@/pages/Register/Register'
-import { authService } from '@/services/supabase/auth'
+import { authService } from '@/services/neon/auth'
 
 // Mock de authService
-vi.mock('@/services/supabase/auth', () => ({
+vi.mock('@/services/neon/auth', () => ({
     authService: {
         signIn: vi.fn(),
         signUp: vi.fn(),
@@ -21,9 +21,9 @@ vi.mock('@/services/supabase/auth', () => ({
     }
 }))
 
-vi.mock('@/services/supabase/profiles', () => ({
+vi.mock('@/services/neon/profiles', () => ({
     profilesService: {
-        create: vi.fn(),
+        ensure: vi.fn(),
         getById: vi.fn(),
         getCurrentProfile: vi.fn(),
         update: vi.fn(),

@@ -1,5 +1,5 @@
-import { supabase } from './client'
-import { Database } from '@/types/supabase'
+import { client } from './client'
+import { Database } from '@/types/database'
 
 type Appointment = Database['public']['Tables']['appointments']['Row']
 type AppointmentInsert = Database['public']['Tables']['appointments']['Insert']
@@ -7,10 +7,10 @@ type AppointmentUpdate = Database['public']['Tables']['appointments']['Update']
 
 export const appointmentsService = {
     async getAll() {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .select(`
                 *,
@@ -35,7 +35,7 @@ export const appointmentsService = {
     },
 
     async getById(id: string) {
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .select(`
                 *,
@@ -59,11 +59,11 @@ export const appointmentsService = {
     },
 
     async create(appointment: Omit<AppointmentInsert, 'user_id'> & { patient_id?: string }) {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
         // Obtener el servicio
-        const { data: service } = await supabase
+        const { data: service } = await client
             .from('services')
             .select('name')
             .eq('id', appointment.service_id)
@@ -71,7 +71,7 @@ export const appointmentsService = {
 
         // Si hay patient_id, usar el paciente existente
         // Si no, el paciente se creará antes de llamar a esta función
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .insert({
                 ...appointment,
@@ -87,7 +87,7 @@ export const appointmentsService = {
     },
 
     async update(id: string, updates: AppointmentUpdate) {
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .update(updates)
             .eq('id', id)
@@ -99,7 +99,7 @@ export const appointmentsService = {
     },
 
     async delete(id: string) {
-        const { error } = await supabase
+        const { error } = await client
             .from('appointments')
             .delete()
             .eq('id', id)
@@ -109,10 +109,10 @@ export const appointmentsService = {
     },
 
     async getByDate(date: string) {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .select('*')
             .eq('user_id', user.id)
@@ -124,10 +124,10 @@ export const appointmentsService = {
     },
 
     async getByStatus(status: Appointment['status']) {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .select('*')
             .eq('user_id', user.id)
@@ -139,12 +139,12 @@ export const appointmentsService = {
     },
 
     async getUpcoming() {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
         const today = new Date().toISOString().split('T')[0]
 
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('appointments')
             .select('*')
             .eq('user_id', user.id)
@@ -161,27 +161,12 @@ export const appointmentsService = {
     },
 
     async getServices() {
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('services')
             .select('*')
             .order('name')
 
         if (error) throw error
         return data
-    },
-
-    subscribeToChanges(callback: (payload: any) => void) {
-        return supabase
-            .channel('appointments-changes')
-            .on(
-                'postgres_changes',
-                {
-                    event: '*',
-                    schema: 'public',
-                    table: 'appointments'
-                },
-                callback
-            )
-            .subscribe()
     }
 }

@@ -5,7 +5,7 @@ import { AuthProvider } from '@/context/AuthContext'
 import { AppointmentProvider } from '@/context/AppointmentContext/AppointmentContext'
 import Dashboard from '@/pages/Dashboard/Dashboard'
 
-vi.mock('@/services/supabase/auth', () => ({
+vi.mock('@/services/neon/auth', () => ({
     authService: {
         getCurrentUser: vi.fn().mockResolvedValue({ id: '123', email: 'test@test.com' }),
         onAuthStateChange: vi.fn(() => ({
@@ -15,7 +15,7 @@ vi.mock('@/services/supabase/auth', () => ({
     }
 }))
 
-vi.mock('@/services/supabase/profiles', () => ({
+vi.mock('@/services/neon/profiles', () => ({
     profilesService: {
         getCurrentProfile: vi.fn().mockResolvedValue({
             id: '123',
@@ -27,14 +27,13 @@ vi.mock('@/services/supabase/profiles', () => ({
     }
 }))
 
-vi.mock('@/services/supabase/appointments', () => ({
+vi.mock('@/services/neon/appointments', () => ({
     appointmentsService: {
         getAll: vi.fn().mockResolvedValue([
             { id: '1', client_name: 'Juan', service_name: 'Consulta', date: '2024-03-19', time: '10:00', status: 'pending' },
             { id: '2', client_name: 'María', service_name: 'Revisión', date: '2024-03-20', time: '11:00', status: 'confirmed' },
             { id: '3', client_name: 'Carlos', service_name: 'Terapia', date: '2024-03-18', time: '12:00', status: 'completed' },
         ]),
-        subscribeToChanges: vi.fn(() => ({ unsubscribe: vi.fn() })),
         getServices: vi.fn().mockResolvedValue([]),
     }
 }))

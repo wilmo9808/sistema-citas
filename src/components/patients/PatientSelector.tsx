@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { IdCard, Calendar, User } from 'lucide-react'
 import { Patient } from '@/types/patients'
-import { patientsService } from '@/services/supabase/patients'
+import { patientsService } from '@/services/neon/patients'
 import styles from './PatientSelector.module.css'
 
 interface PatientSelectorProps {

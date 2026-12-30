@@ -1,12 +1,12 @@
-import { supabase } from './client'
-import { Database } from '@/types/supabase'
+import { client } from './client'
+import { Database } from '@/types/database'
 
 type Service = Database['public']['Tables']['services']['Row']
 
 export const servicesService = {
     // Obtener todos los servicios
     async getAll() {
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('services')
             .select('*')
             .order('name')
@@ -17,7 +17,7 @@ export const servicesService = {
 
     // Obtener servicio por ID
     async getById(id: string) {
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('services')
             .select('*')
             .eq('id', id)

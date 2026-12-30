@@ -3,13 +3,17 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
-import { authService } from '@/services/supabase/auth'
+import { authService } from '@/services/neon/auth'
 import styles from './Login.module.css'
 
 interface LoginForm {
     email: string
     password: string
 }
+
+// Cuenta pública de demostración (solo se ofrece con VITE_DEMO_MODE=true)
+const DEMO_EMAIL = 'demo.citas@example.com'
+const DEMO_PASSWORD = 'Demo2026*'
 
 const schema = yup.object({
     email: yup.string()
@@ -24,6 +28,7 @@ const Login: React.FC = () => {
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
 
     const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
         resolver: yupResolver(schema)
@@ -97,6 +102,23 @@ const Login: React.FC = () => {
                         {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
                     </button>
                 </form>
+
+                {demoMode && (
+                    <div className={styles.demoBox}>
+                        <h2 className={styles.demoTitle}>Probar demo</h2>
+                        <p>Usuario: <code>{DEMO_EMAIL}</code></p>
+                        <p>Contraseña: <code>{DEMO_PASSWORD}</code></p>
+                        <button
+                            type="button"
+                            className={styles.submitButton}
+                            onClick={() => onSubmit({ email: DEMO_EMAIL, password: DEMO_PASSWORD })}
+                            disabled={loading}
+                        >
+                            Probar demo
+                        </button>
+                        <p className={styles.demoNote}>Datos de demostración compartidos</p>
+                    </div>
+                )}
 
                 <p className={styles.registerLink}>
                     ¿No tienes cuenta?{' '}

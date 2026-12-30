@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { appointmentsService } from '@/services/supabase/appointments'
-import { Database } from '@/types/supabase'
+import { appointmentsService } from '@/services/neon/appointments'
+import { Database } from '@/types/database'
 
 type Appointment = Database['public']['Tables']['appointments']['Row']
 
@@ -58,15 +58,6 @@ export const useAppointments = () => {
 
     useEffect(() => {
         loadAppointments()
-
-        // Suscripción en tiempo real
-        const subscription = appointmentsService.subscribeToChanges(() => {
-            loadAppointments()
-        })
-
-        return () => {
-            subscription.unsubscribe()
-        }
     }, [])
 
     return {

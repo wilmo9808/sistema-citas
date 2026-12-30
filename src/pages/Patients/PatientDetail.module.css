@@ -232,13 +232,16 @@
     font-size: 0.85rem;
 }
 
-.documentActions a {
+.documentActions button {
+    background: none;
+    border: none;
+    cursor: pointer;
     color: var(--text-secondary);
     text-decoration: none;
     font-size: 1.2rem;
 }
 
-.documentActions a:hover {
+.documentActions button:hover {
     color: var(--accent-primary);
 }
 

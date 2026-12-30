@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
-import { Database } from '@/types/supabase'
-import { appointmentsService } from '@/services/supabase/appointments'
-import { patientsService } from '@/services/supabase/patients'
+import { Database } from '@/types/database'
+import { appointmentsService } from '@/services/neon/appointments'
+import { patientsService } from '@/services/neon/patients'
 import { Patient } from '@/types/patients'
 import PatientSelector from '@/components/patients/PatientSelector'
 import styles from './AppointmentForm.module.css'
@@ -180,10 +180,8 @@ const AppointmentForm: React.FC<AppointmentFormProps> = ({
 
             if (initialData?.id) {
                 await appointmentsService.update(initialData.id, appointmentData)
-                console.log('[OK] Cita actualizada correctamente')
             } else {
                 await appointmentsService.create(appointmentData)
-                console.log('[OK] Cita creada correctamente con paciente:', patientId)
             }
 
             onSuccess()

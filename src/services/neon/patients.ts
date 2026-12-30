@@ -1,13 +1,13 @@
-import { supabase } from './client'
+import { client } from './client'
 import { Patient, PatientFormData } from '@/types/patients'
 
 export const patientsService = {
 
     async getAll(): Promise<Patient[]> {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('patients')
             .select('*')
             .eq('user_id', user.id)
@@ -18,7 +18,7 @@ export const patientsService = {
     },
 
     async getById(id: string): Promise<Patient> {
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('patients')
             .select('*')
             .eq('id', id)
@@ -29,10 +29,10 @@ export const patientsService = {
     },
 
     async create(data: PatientFormData): Promise<Patient> {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const { data: patient, error } = await supabase
+        const { data: patient, error } = await client
             .from('patients')
             .insert({
                 name: data.name,
@@ -53,7 +53,7 @@ export const patientsService = {
     },
 
     async update(id: string, data: Partial<PatientFormData>): Promise<Patient> {
-        const { data: patient, error } = await supabase
+        const { data: patient, error } = await client
             .from('patients')
             .update({
                 name: data.name,
@@ -74,7 +74,7 @@ export const patientsService = {
     },
 
     async delete(id: string): Promise<void> {
-        const { error } = await supabase
+        const { error } = await client
             .from('patients')
             .delete()
             .eq('id', id)
@@ -83,10 +83,10 @@ export const patientsService = {
     },
 
     async search(query: string): Promise<Patient[]> {
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user } } = await client.auth.getUser()
         if (!user) throw new Error('No hay usuario autenticado')
 
-        const { data, error } = await supabase
+        const { data, error } = await client
             .from('patients')
             .select('*')
             .eq('user_id', user.id)

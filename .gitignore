@@ -8,9 +8,8 @@ dist/
 build/
 
 # Variables de entorno
-.env
-.env.local
-.env.production
+.env*
+!.env.example
 
 # Archivos de editor
 .vscode/

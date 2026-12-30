@@ -6,7 +6,7 @@ import { AppointmentProvider } from '@/context/AppointmentContext/AppointmentCon
 import Appointments from '@/pages/Appointments/Appointments'
 
 // Mocks DIRECTOS - SIN variables externas
-vi.mock('@/services/supabase/auth', () => ({
+vi.mock('@/services/neon/auth', () => ({
     authService: {
         getCurrentUser: vi.fn().mockResolvedValue({ id: '123', email: 'test@test.com' }),
         onAuthStateChange: vi.fn(() => ({
@@ -16,7 +16,7 @@ vi.mock('@/services/supabase/auth', () => ({
 }))
 
 // Datos mock definidos DENTRO del mock
-vi.mock('@/services/supabase/appointments', () => {
+vi.mock('@/services/neon/appointments', () => {
     const mockAppointments = [
         {
             id: '1',
@@ -54,12 +54,11 @@ vi.mock('@/services/supabase/appointments', () => {
             getServices: vi.fn().mockResolvedValue([
                 { id: '1', name: 'Consulta', duration: 30, price: 50 }
             ]),
-            subscribeToChanges: vi.fn(() => ({ unsubscribe: vi.fn() })),
         }
     }
 })
 
-vi.mock('@/services/supabase/profiles', () => ({
+vi.mock('@/services/neon/profiles', () => ({
     profilesService: {
         getById: vi.fn(),
         getCurrentProfile: vi.fn().mockResolvedValue({

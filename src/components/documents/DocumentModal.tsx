@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Paperclip, X, FileText, FolderUp, Lightbulb, Mail } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { storageService } from '@/services/supabase/storage'
+import { storageService } from '@/services/neon/storage'
 import styles from './DocumentModal.module.css'
 
 interface DocumentModalProps {

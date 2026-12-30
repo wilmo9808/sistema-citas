@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from '@/context/AuthContext'
 import PrivateRoute from '@/components/auth/PrivateRoute'
 
-vi.mock('@/services/supabase/auth', () => ({
+vi.mock('@/services/neon/auth', () => ({
     authService: {
         getCurrentUser: vi.fn(),
         onAuthStateChange: vi.fn(() => ({
@@ -15,7 +15,7 @@ vi.mock('@/services/supabase/auth', () => ({
 
 describe('Rutas Protegidas', () => {
     it('debe redirigir a login si no hay usuario', async () => {
-        const { authService } = await import('@/services/supabase/auth')
+        const { authService } = await import('@/services/neon/auth')
         vi.mocked(authService.getCurrentUser).mockResolvedValue(null)
 
         render(
@@ -39,7 +39,7 @@ describe('Rutas Protegidas', () => {
     })
 
     it('debe mostrar dashboard si hay usuario', async () => {
-        const { authService } = await import('@/services/supabase/auth')
+        const { authService } = await import('@/services/neon/auth')
         vi.mocked(authService.getCurrentUser).mockResolvedValue({
             id: '123',
             app_metadata: {},

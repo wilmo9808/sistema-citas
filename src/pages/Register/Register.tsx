@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
-import { authService } from '@/services/supabase/auth'
+import { authService } from '@/services/neon/auth'
 import styles from './Register.module.css'
 
 interface RegisterForm {
@@ -22,7 +22,7 @@ const schema = yup.object({
         .email('Email inválido'),
     password: yup.string()
         .required('La contraseña es requerida')
-        .min(6, 'Mínimo 6 caracteres'),
+        .min(8, 'Mínimo 8 caracteres'),
     confirmPassword: yup.string()
         .required('Confirma tu contraseña')
         .oneOf([yup.ref('password')], 'Las contraseñas no coinciden')

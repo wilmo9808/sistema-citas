@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react'
-import { Database } from '@/types/supabase'
-import { appointmentsService } from '@/services/supabase/appointments'
+import { Database } from '@/types/database'
+import { appointmentsService } from '@/services/neon/appointments'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {
     services?: {
@@ -206,16 +206,6 @@ export const AppointmentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     useEffect(() => {
         loadAppointments()
         loadServices()
-
-        // Suscripción en tiempo real
-        const subscription = appointmentsService.subscribeToChanges((payload) => {
-            console.log('Cambio en tiempo real:', payload)
-            loadAppointments()
-        })
-
-        return () => {
-            subscription.unsubscribe()
-        }
     }, [])
 
     const loadAppointments = async () => {

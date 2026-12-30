@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Inbox, Paperclip } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { storageService } from '@/services/supabase/storage'
-import { patientsService } from '@/services/supabase/patients'
+import { storageService } from '@/services/neon/storage'
+import { patientsService } from '@/services/neon/patients'
 import { Patient } from '@/types/patients'
 import { Document } from '@/types/documents'
 import DocumentCard from '@/components/documents/DocumentCard'
@@ -66,7 +66,7 @@ const Documents: React.FC = () => {
     const handleDelete = async (doc: Document) => {
         if (confirm('¿Eliminar este documento?')) {
             try {
-                await storageService.deleteDocument(doc.id, doc.url)
+                await storageService.deleteDocument(doc.id)
                 await loadDocuments()
             } catch (error) {
                 console.error('Error eliminando:', error)

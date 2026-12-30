@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import { Upload, X, FolderUp, FileText } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { storageService } from '@/services/supabase/storage'
+import { storageService, validateFile } from '@/services/neon/storage'
 import styles from './DocumentUpload.module.css'
 
 interface Props {
@@ -21,10 +21,7 @@ const DocumentUpload: React.FC<Props> = ({ isOpen, onClose, onSuccess, patientId
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!file || !user || !patientId) {
-            console.log('[ERROR] Falta archivo, usuario o patientId')
-            return
-        }
+        if (!file || !user || !patientId) return
 
         setUploading(true)
         try {
@@ -35,10 +32,19 @@ const DocumentUpload: React.FC<Props> = ({ isOpen, onClose, onSuccess, patientId
             setFile(null)
         } catch (error) {
             console.error('Error subiendo archivo:', error)
-            alert('Error al subir el archivo')
+            alert(error instanceof Error ? error.message : 'Error al subir el archivo')
         } finally {
             setUploading(false)
         }
+    }
+
+    const selectFile = (selected: File) => {
+        const message = validateFile(selected)
+        if (message) {
+            alert(message)
+            return
+        }
+        setFile(selected)
     }
 
     const handleDrag = (e: React.DragEvent) => {
@@ -56,13 +62,13 @@ const DocumentUpload: React.FC<Props> = ({ isOpen, onClose, onSuccess, patientId
         e.stopPropagation()
         setDragActive(false)
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-            setFile(e.dataTransfer.files[0])
+            selectFile(e.dataTransfer.files[0])
         }
     }
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
-            setFile(e.target.files[0])
+            selectFile(e.target.files[0])
         }
     }
 
@@ -120,7 +126,7 @@ const DocumentUpload: React.FC<Props> = ({ isOpen, onClose, onSuccess, patientId
                                     type="file"
                                     onChange={handleFileChange}
                                     className={styles.fileInput}
-                                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                                    accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx"
                                 />
                             </div>
                         ) : (
@@ -169,7 +175,7 @@ const DocumentUpload: React.FC<Props> = ({ isOpen, onClose, onSuccess, patientId
 
                 <div className={styles.info}>
                     <p>Formatos: PDF, JPG, PNG, DOC, DOCX</p>
-                    <p>Tamaño máximo: 10 MB</p>
+                    <p>Tamaño máximo: 2 MB</p>
                 </div>
             </div>
         </div>

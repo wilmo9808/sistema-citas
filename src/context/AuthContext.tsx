@@ -1,13 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { User } from '@supabase/supabase-js'
-import { authService } from '@/services/supabase/auth'
-import { profilesService } from '@/services/supabase/profiles'
-import { Database } from '@/types/supabase'
+import { authService } from '@/services/neon/auth'
+import { profilesService } from '@/services/neon/profiles'
+import { AuthUser, Database } from '@/types/database'
 
 type Profile = Database['public']['Tables']['profiles']['Row']
 
 interface AuthContextType {
-    user: User | null
+    user: AuthUser | null
     profile: Profile | null
     loading: boolean
     signIn: (email: string, password: string) => Promise<void>
@@ -19,7 +18,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState<User | null>(null)
+    const [user, setUser] = useState<AuthUser | null>(null)
     const [profile, setProfile] = useState<Profile | null>(null)
     const [loading, setLoading] = useState(true)
 
