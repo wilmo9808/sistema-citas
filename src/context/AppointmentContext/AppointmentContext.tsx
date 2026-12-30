@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react'
 import { Database } from '@/types/database'
 import { appointmentsService } from '@/services/neon/appointments'
+import { useAuth } from '@/context/AuthContext'
 
 type Appointment = Database['public']['Tables']['appointments']['Row'] & {
     services?: {
@@ -201,12 +202,20 @@ const AppointmentContext = createContext<AppointmentContextType | undefined>(und
 
 export const AppointmentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [state, dispatch] = useReducer(appointmentReducer, initialState)
+    const { user } = useAuth()
+    const userId = user?.id ?? null
 
-    // Cargar datos iniciales
+    // Los datos son de cada usuario (RLS): se cargan al iniciar sesión y se vacían al salir
     useEffect(() => {
+        if (!userId) {
+            dispatch({ type: 'SET_APPOINTMENTS', payload: [] })
+            dispatch({ type: 'SET_SERVICES', payload: [] })
+            return
+        }
         loadAppointments()
         loadServices()
-    }, [])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userId])
 
     const loadAppointments = async () => {
         try {
